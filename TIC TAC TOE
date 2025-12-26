@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe - Unbeatable AI</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f0f0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    .game-container {
+        text-align: center;
+    }
+    h1 {
+        margin-bottom: 20px;
+    }
+    .board {
+        display: grid;
+        grid-template-columns: repeat(3, 100px);
+        gap: 5px;
+        margin: 0 auto;
+    }
+    .cell {
+        width: 100px;
+        height: 100px;
+        background: white;
+        border-radius: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 48px;
+        cursor: pointer;
+        box-shadow: 0 0 5px gray;
+    }
+    .cell:hover {
+        background: #e0e0e0;
+    }
+    #status {
+        margin-top: 20px;
+        font-size: 20px;
+        font-weight: bold;
+    }
+    button {
+        margin-top: 15px;
+        padding: 10px 20px;
+        font-size: 18px;
+    }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>Tic Tac Toe – Unbeatable AI</h1>
+    <div class="board">
+        <div class="cell" onclick="playerMove(0)"></div>
+        <div class="cell" onclick="playerMove(1)"></div>
+        <div class="cell" onclick="playerMove(2)"></div>
+        <div class="cell" onclick="playerMove(3)"></div>
+        <div class="cell" onclick="playerMove(4)"></div>
+        <div class="cell" onclick="playerMove(5)"></div>
+        <div class="cell" onclick="playerMove(6)"></div>
+        <div class="cell" onclick="playerMove(7)"></div>
+        <div class="cell" onclick="playerMove(8)"></div>
+    </div>
+
+    <div id="status">Your Turn (X)</div>
+    <button onclick="resetGame()">Restart Game</button>
+</div>
+
+<script>
+    let board = ["", "", "", "", "", "", "", "", ""];
+    let gameOver = false;
+
+    // Winning combinations
+    const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    const cells = document.querySelectorAll(".cell");
+
+    function playerMove(index) {
+        if (board[index] !== "" || gameOver) return;
+
+        board[index] = "X";
+        updateBoard();
+
+        if (checkWinner("X")) {
+            document.getElementById("status").innerText = "You Win! 😎";
+            gameOver = true;
+            return;
+        }
+        if (isFull()) {
+            document.getElementById("status").innerText = "It's a Draw!";
+            return;
+        }
+
+        setTimeout(aiMove, 300);
+    }
+
+    function aiMove() {
+        let bestScore = -Infinity;
+        let move;
+
+        for (let i = 0; i < 9; i++) {
+            if (board[i] === "") {
+                board[i] = "O";
+                let score = minimax(board, 0, false);
+                board[i] = "";
+                if (score > bestScore) {
+                    bestScore = score;
+                    move = i;
+                }
+            }
+        }
+
+        board[move] = "O";
+        updateBoard();
+
+        if (checkWinner("O")) {
+            document.getElementById("status").innerText = "AI Wins! 🤖";
+            gameOver = true;
+            return;
+        }
+        if (isFull()) {
+            document.getElementById("status").innerText = "It's a Draw!";
+            return;
+        }
+
+        document.getElementById("status").innerText = "Your Turn (X)";
+    }
+
+    function minimax(boardState, depth, isMaximizing) {
+        if (checkWinner("O", boardState)) return 1;
+        if (checkWinner("X", boardState)) return -1;
+        if (isFull(boardState)) return 0;
+
+        if (isMaximizing) {
+            let best = -Infinity;
+            for (let i = 0; i < 9; i++) {
+                if (boardState[i] === "") {
+                    boardState[i] = "O";
+                    let score = minimax(boardState, depth + 1, false);
+                    boardState[i] = "";
+                    best = Math.max(best, score);
+                }
+            }
+            return best;
+        } else {
+            let best = Infinity;
+            for (let i = 0; i < 9; i++) {
+                if (boardState[i] === "") {
+                    boardState[i] = "X";
+                    let score = minimax(boardState, depth + 1, true);
+                    boardState[i] = "";
+                    best = Math.min(best, score);
+                }
+            }
+            return best;
+        }
+    }
+
+    function checkWinner(player, customBoard = board) {
+        return winPatterns.some(pattern =>
+            pattern.every(index => customBoard[index] === player)
+        );
+    }
+
+    function isFull(customBoard = board) {
+        return customBoard.every(cell => cell !== "");
+    }
+
+    function updateBoard() {
+        for (let i = 0; i < 9; i++) {
+            cells[i].innerText = board[i];
+        }
+    }
+
+    function resetGame() {
+        board = ["", "", "", "", "", "", "", "", ""];
+        gameOver = false;
+        updateBoard();
+        document.getElementById("status").innerText = "Your Turn (X)";
+    }
+</script>
+
+</body>
+</html>
